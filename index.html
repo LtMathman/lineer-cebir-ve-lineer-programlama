@@ -619,7 +619,8 @@ const CALC = {
     const cf = f => { const a = f.abs(); return a.one ? '' : par(new F(a)) + '·'; };
     const pivot = (r, k, zn) => {
       const pv = T[r][k], ops = [];
-      if (!pv.one) { T[r] = T[r].map(x => x.div(pv)); ops.push(`${Sr(r)} → ${Sr(r)} ÷ ${par(new F(pv))} (pivotu 1 yap)`); }
+      let mid = '';
+      if (!pv.one) { T[r] = T[r].map(x => x.div(pv)); mid = tab(zn, {k, r}); }
       T.forEach((row, i) => {
         if (i === r) return;
         const f = row[k]; if (f.z) return;
@@ -629,21 +630,24 @@ const CALC = {
       const f = z[k];
       if (!f.z) { z = z.map((x, j) => x.sub(f.mul(T[r][j]))); ops.push(`${zn} → ${zn} ${f.negv ? '+' : '−'} ${cf(f)}${Sr(r)}`); }
       basis[r] = k;
-      return ops;
+      return {ops, mid, pv};
+    };
+    const pivH = (r, k, zn, lead) => {
+      const {ops, mid, pv} = pivot(r, k, zn);
+      return `${lead || ''}${mid ? `<p><b>a)</b> Pivot satırı pivot elemanına bölünür: ${Sr(r)} → ${Sr(r)} ÷ ${par(new F(pv))}</p>${mid}` : '<p>Pivot elemanı zaten 1, satır bölünmez.</p>'}<p><b>${mid ? 'b)' : 'a)'}</b> Pivot sütunundaki diğer elemanlar sıfırlanır:<br>${ops.length ? ops.join('<br>') : 'Sıfırlanacak eleman yok.'}</p>`;
     };
     const run = (zn, title) => {
       for (let g = 0; g < 100; g++) {
         let k = -1;
         for (let j = 0; j < N; j++) if (z[j].negv && (k < 0 || (g < 30 && lt(z[j], z[k])))) k = j;
-        if (k < 0) { steps.push(`<div class=step><p><b>${title} – son tablo.</b> ${zn} satırında negatif katsayı kalmadı, bu aşama tamamlandı.</p>${tab(zn)}</div>`); return 'opt'; }
+        if (k < 0) { steps.push(`<div class=step><p><b>${title} – tablo ${g + 1} (son tablo).</b> ${zn} satırında negatif katsayı kalmadı, bu aşama tamamlandı.</p>${tab(zn)}</div>`); return 'opt'; }
         const rat = T.map(row => row[k].n > 0n ? row[N].div(row[k]) : null);
         let r = -1;
         rat.forEach((v, i) => { if (v && (r < 0 || lt(v, rat[r]) || (!lt(rat[r], v) && basis[i] < basis[r]))) r = i; });
         if (r < 0) { steps.push(`<div class=step><p><b>${title} – tablo ${g + 1}.</b> Giren değişken ${names[k]}, ancak bu sütunda pozitif eleman yok; oran testi yapılamıyor.</p>${tab(zn, {k})}</div>`); return 'unb'; }
         const head = `<p><b>${title} – tablo ${g + 1}.</b> Giren değişken <b>${names[k]}</b> (${zn} satırındaki en negatif katsayı: ${fq(z[k])}). Oran testinde en küçük oran ${fq(rat[r])} → çıkan değişken <b>${names[basis[r]]}</b>. Pivot elemanı ${fq(T[r][k])}.</p>`;
         const tb = tab(zn, {k, r, rat});
-        const ops = pivot(r, k, zn);
-        steps.push(`<div class=step>${head}${tb}<p>Satır işlemleri:<br>${ops.join('<br>')}</p></div>`);
+        steps.push(`<div class=step>${head}${tb}${pivH(r, k, zn)}<p>Bu işlemlerle elde edilen yeni tablo aşağıda: ${title} – tablo ${g + 2}.</p></div>`);
       }
       throw new Error('Simpleks yöntemi 100 adımda sonuçlanmadı.');
     };
@@ -652,15 +656,19 @@ const CALC = {
     const arts = kinds.map((kd, j) => kd === 'a' ? j : -1).filter(j => j >= 0);
     if (arts.length) {
       z = Array.from({length: N + 1}, (_, j) => kinds[j] === 'a' ? Q1 : QZ);
-      basis.forEach((bj, i) => { if (kinds[bj] === 'a') z = z.map((x, j) => x.sub(T[i][j])); });
-      steps.push(`<div class=step><p><b>Faz 1.</b> Önce yapay değişkenleri sıfırlayan bir başlangıç çözümü aranır: W = ${arts.map(j => names[j]).join(' + ')} en küçüklenir (−W en büyüklenir). Temeldeki yapay değişkenlerin −W satırındaki katsayıları satır işlemleriyle sıfırlandı.</p></div>`);
+      const raw1 = tab('−W'), eo = [];
+      basis.forEach((bj, i) => { if (kinds[bj] === 'a') { z = z.map((x, j) => x.sub(T[i][j])); eo.push(`−W → −W − ${Sr(i)}`); } });
+      steps.push(`<div class=step><p><b>Faz 1 – ilk tablo.</b> Önce yapay değişkenleri sıfırlayan bir başlangıç çözümü aranır: W = ${arts.map(j => names[j]).join(' + ')} en küçüklenir (−W en büyüklenir). −W satırında yapay değişkenlerin katsayısı 1 yazılır:</p>${raw1}<p>Temeldeki yapay değişkenlerin −W satırındaki katsayıları sıfırlanmalı:<br>${eo.join('<br>')}</p><p>Sonuç tablo aşağıda: Faz 1 – tablo 1.</p></div>`);
       run('−W', 'Faz 1');
       if (z[N].negv) return {h: `<div class=ans>Uygun çözüm yok<small>Faz 1 sonunda yapay değişkenler sıfırlanamadı (W = ${fq(z[N].neg())} > 0). Kısıtların hepsini aynı anda sağlayan bir nokta yok.</small></div>` + (st.det ? h0 + steps.join('') : '')};
       const drop = [];
       basis.forEach((bj, i) => {
         if (kinds[bj] !== 'a') return;
         const j = kinds.findIndex((kd, jj) => kd !== 'a' && !T[i][jj].z);
-        if (j >= 0) pivot(i, j, '−W'); else drop.push(i);
+        if (j >= 0) {
+          const lead = `<p><b>Yapay değişkeni tabandan çıkarma.</b> ${names[bj]} sıfır değerle tabanda kaldı; ${names[j]} tabana alınır (pivot: ${Sr(i)} satırı, ${names[j]} sütunu).</p>`;
+          steps.push(`<div class=step>${pivH(i, j, '−W', lead)}${tab('−W')}</div>`);
+        } else drop.push(i);
       });
       const keep = kinds.map((kd, j) => kd !== 'a' ? j : -1).filter(j => j >= 0);
       const remap = new Map(keep.map((j, nj) => [j, nj]));
@@ -675,9 +683,16 @@ const CALC = {
 
     /* Faz 2 (ya da tek aşama) */
     z = Array.from({length: N + 1}, (_, j) => j < n ? (isMax ? c[j].neg() : c[j]) : QZ);
-    basis.forEach((bj, i) => { const f = z[bj]; if (!f.z) z = z.map((x, j) => x.sub(f.mul(T[i][j]))); });
-    const zn = isMax ? 'Z' : 'Z′';
-    steps.push(`<div class=step><p><b>${arts.length ? 'Faz 2' : 'Başlangıç tablosu'}.</b> ${isMax ? 'Z satırına amaç katsayılarının negatifleri yazılır' : 'Z′ = −Z olduğundan Z′ satırına amaç katsayıları aynen yazılır'}${arts.length ? '; temel değişkenlerin bu satırdaki katsayıları satır işlemleriyle sıfırlanır' : ''}. ${zn} satırında negatif katsayı kaldıkça en negatif sütun tabana girer.</p></div>`);
+    const zn = isMax ? 'Z' : 'Z′', raw2 = tab(zn), eo2 = [];
+    basis.forEach((bj, i) => {
+      const f = z[bj]; if (f.z) return;
+      z = z.map((x, j) => x.sub(f.mul(T[i][j])));
+      eo2.push(`${zn} → ${zn} ${f.negv ? '+' : '−'} ${cf(f)}${Sr(i)}`);
+    });
+    const zrow = isMax ? 'Z satırına amaç katsayılarının negatifleri yazılır' : 'Z′ = −Z olduğundan Z′ satırına amaç katsayıları aynen yazılır';
+    steps.push(arts.length || eo2.length
+      ? `<div class=step><p><b>${arts.length ? 'Faz 2 – ilk tablo' : 'İlk tablo'}.</b> ${arts.length ? 'Yapay değişken sütunları çıkarıldı ve ' : ''}${zrow}:</p>${raw2}${eo2.length ? `<p>Temel değişkenlerin ${zn} satırındaki katsayıları sıfırlanmalı:<br>${eo2.join('<br>')}</p>` : '<p>Temel değişkenlerin bu satırdaki katsayıları zaten 0.</p>'}<p>Sonuç tablo aşağıda: ${arts.length ? 'Faz 2' : 'Simpleks'} – tablo 1. ${zn} satırında negatif katsayı kaldıkça en negatif sütun tabana girer.</p></div>`
+      : `<div class=step><p><b>Başlangıç tablosu.</b> ${zrow}; aylak değişkenler başlangıç tabanını oluşturur. ${zn} satırında negatif katsayı kaldıkça en negatif sütun tabana girer. Başlangıç tablosu aşağıda: Simpleks – tablo 1.</p></div>`);
     const res = run(zn, arts.length ? 'Faz 2' : 'Simpleks');
     if (res === 'unb') return {h: `<div class=ans>Sınırsız çözüm<small>Amaç fonksiyonu ${isMax ? 'sınırsız büyüyebilir' : 'sınırsız küçülebilir'}; sonlu bir optimum yok.</small></div>` + (st.det ? h0 + steps.join('') : '')};
     const val = Array.from({length: N}, () => QZ);
