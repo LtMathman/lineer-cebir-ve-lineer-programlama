@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lineer cebir &amp; lineer programlama</title>
+<meta name="claude:search" content="Türkçe lineer cebir ve lineer programlama hesaplayıcısı, iki sekmeli. Lineer cebir sekmesi: determinant, kofaktör ve ek matris, ters matris, Gauss-Jordan eliminasyonu, Cramer kuralı, rank, matris çarpımı, toplama ve çıkarma, kuvvet, transpoz, ters matris yöntemi. Lineer programlama sekmesi: simpleks yöntemi (iki aşamalı, tablo adımlarıyla) ve uygun bölgeyi çizen grafik yöntemi. Gerçel ya da karmaşık değerleri hücrelere yazıp tam kesirli, adım adım çözümü görürsünüz. Koyu mavi başlık, açık mavi giriş alanı. Lineer cebir ödev yardımcısı, matrix calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0b2a6b;--navy2:#143a8a;--bg:light-dark(#fff,#060f22);--ink:light-dark(#0a1838,#e8efff);--mut:light-dark(#4a5a7c,#9fb1d6);--fld:light-dark(#dbe7ff,#0d1d40);--fink:light-dark(#0a1f52,#cfdeff);--line:light-dark(#0b2a6b38,#a9c3ff33);--cell:light-dark(#fff,#071530);--hi:light-dark(#c3d7ff,#1b3d82);--btn:light-dark(#1e5bff,#6f9dff);--btnink:light-dark(#fff,#04112c);--acc:light-dark(#1e5bff,#8db3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+header{background:var(--navy);color:#fff;padding:28px clamp(16px,4vw,48px) 0}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{color:#c3d4f7;margin:8px 0 22px;max-width:60ch}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;color:#fff;text-decoration:none;padding:0 14px;min-height:46px;border-radius:10px 10px 0 0;font-weight:500;font-size:15px}
+nav a:hover{background:var(--navy2)}
+.sec{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.sec a{border:1.5px solid #ffffff59;border-radius:999px;padding:0 20px;font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:16px}
+.sec a:hover{background:var(--navy2)}
+.sec a[aria-current]{background:#fff;color:var(--navy);border-color:#fff}
+svg.gm{width:100%;display:block;color:var(--ink);font:13px Inter,sans-serif;margin:6px 0}
+.gm text{fill:currentColor}
+.gm .gr{stroke:var(--line)}
+.gm .ax{stroke:currentColor;stroke-width:1.5}
+.gm .rg{fill:#1e5bff2e;stroke:#1e5bff;stroke-width:1.5}
+.gm .pt{fill:currentColor}
+.gm .po{fill:#e5484d;stroke:var(--bg);stroke-width:2}
+.gm .iso{stroke:#e5484d;stroke-width:2;stroke-dasharray:7 5}
+.gm .pl{font-weight:600}
+.tb tr.op td,.tb tr.op th{background:#e5484d26}
+nav a[aria-current]{background:var(--fld);color:var(--fink)}
+.work{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.work{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+#in{background:var(--fld);color:var(--fink);padding:28px clamp(16px,4vw,48px) 36px}
+#out{padding:28px clamp(16px,4vw,48px) 40px}
+#in h2{font-size:clamp(28px,3.4vw,42px)}
+.lead{max-width:62ch;margin:10px 0 4px}
+.note{font-size:13px;opacity:.75;margin:0 0 8px}
+.blk{margin:22px 0}
+.bh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.bh h3{font-size:21px;margin-right:auto}
+select,input,button{font:inherit;font-size:16px;color:inherit}
+select{min-height:44px;padding:0 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink)}
+.sz{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pill{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:transparent;cursor:pointer;font-size:15px}
+.pill:hover{border-color:currentColor}
+.gw{overflow-x:auto;padding:2px}
+table.g{border-collapse:separate;border-spacing:6px}
+.g th{font-weight:500;font-size:14px;opacity:.8}
+.g td.sep{border-left:2px solid currentColor;padding-left:8px}
+.g input{width:4.6em;height:44px;text-align:center;border:1.5px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink)}
+.g input.bad{border-color:#e5484d;box-shadow:0 0 0 2px #e5484d55}
+.opts{display:flex;flex-wrap:wrap;gap:4px 22px;margin:18px 0}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--btn)}
+#pw{width:6em;height:44px;text-align:center;border:1.5px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink)}
+#go{background:var(--btn);color:var(--btnink);border:0;border-radius:10px;min-height:52px;padding:0 32px;font-weight:600;font-size:17px;cursor:pointer}
+#go:hover{opacity:.9}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.oh{font-size:clamp(24px,2.6vw,32px);margin-bottom:6px}
+.ans{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(22px,2.6vw,32px);font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 0 18px;border-bottom:3px solid var(--acc);margin-bottom:8px}
+.ans .lst{display:flex;flex-wrap:wrap;gap:6px 26px}
+.ans small{font:500 16px/1.4 Inter,sans-serif;width:100%;color:var(--mut)}
+.err{border-left:4px solid #e5484d;padding:12px 16px;background:light-dark(#fff0f0,#2a1214);margin-top:10px}
+.step{padding:14px 0;border-top:1px solid var(--line)}
+.step>p{margin:0 0 10px}
+.mw{overflow-x:auto;padding:2px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+table.m{border-collapse:separate;border-spacing:10px 3px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:9px;display:inline-table;vertical-align:middle;font-variant-numeric:tabular-nums}
+table.m td{text-align:center;padding:2px 5px;border-radius:4px;white-space:nowrap}
+table.m td.sep{border-left:1.5px solid currentColor;border-radius:0;padding-left:12px}
+table.m tr.hi td,table.m td.hc{background:var(--hi)}
+.q{display:inline-flex;align-items:center;gap:1px;vertical-align:middle}
+.fr{display:inline-flex;flex-direction:column;text-align:center;line-height:1.1;font-size:.86em}
+.fr i{font-style:normal;padding:0 2px}
+.fr i:first-child{border-bottom:1px solid currentColor}
+.eq{font-size:18px;overflow-x:auto}
+.lpr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0;font-size:17px}
+.lpn{width:1.8em;font-weight:600}
+.lpi{width:4.4em;height:44px;text-align:center;border:1.5px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink)}
+.lpi.bad{border-color:#e5484d;box-shadow:0 0 0 2px #e5484d55}
+table.tb{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0}
+.tb th,.tb td{border:1px solid var(--line);padding:6px 10px;text-align:center;white-space:nowrap}
+.tb thead th{background:var(--fld);color:var(--fink);font-weight:600}
+.tb tbody th{font-weight:600;background:light-dark(#f2f6ff,#0a1630)}
+.tb .pc,.tb tr.pr td{background:var(--hi)}
+.tb tr.pr td.pv{background:var(--btn);color:var(--btnink);font-weight:700}
+.tb tr.zr>*{border-top:2px solid currentColor}
+.sys{font-size:18px;margin:4px 0 12px}
+.sys div{white-space:nowrap}
+details{margin:8px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.cont{margin-top:26px;padding-top:16px;border-top:2px solid var(--acc);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cont p{margin:0 8px 0 0;font-weight:600;width:100%}
+.how{background:var(--navy);color:#e6eeff;padding:40px clamp(16px,4vw,48px)}
+.how h2{font-size:clamp(26px,3vw,36px);color:#fff;margin-bottom:22px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px}
+.tips div{border-top:2px solid #7fa8ff;padding-top:12px}
+.tips h3{font-size:19px;color:#b9d0ff;margin-bottom:8px}
+.tips p{margin:0;color:#d2ddf5}
+.tips code{background:var(--navy2);padding:1px 6px;border-radius:4px;color:#fff}
+footer{background:var(--navy);color:#9db3df;font-size:14px;padding:0 clamp(16px,4vw,48px) 28px}
+footer p{margin:0}
+footer .by{border-top:1px solid #ffffff26;padding-top:20px;margin-bottom:6px;color:#fff;font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;font-weight:500}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lineer cebir &amp; lineer programlama</h1>
+  <p>Matris işlemlerinden simpleks ve grafik yöntemine on üç hesaplayıcı. Tam kesirli sonuçlar, istersen adım adım çözüm.</p>
+  <nav id="sec" class="sec" aria-label="Bölümler"></nav>
+  <nav id="nav" aria-label="İşlemler"></nav>
+</header>
+
+<main class="work">
+  <section id="in" aria-label="Giriş"></section>
+  <section id="out" aria-live="polite" aria-label="Sonuç"></section>
+</main>
+
+<section class="how">
+  <h2>Nasıl kullanılır</h2>
+  <div class="tips">
+    <div><h3>Sayı yazma</h3><p>Tam sayı (<code>-4</code>), kesir (<code>3/4</code>) ya da ondalık (<code>0,5</code> veya <code>0.5</code>) yazabilirsin. Boş hücre 0 sayılır.</p></div>
+    <div><h3>Karmaşık sayılar</h3><p>Sanal birim <code>i</code>: <code>2+3i</code>, <code>-i</code>, <code>4i</code>, <code>1/2-3/4i</code>. Tüm işlemler karmaşık sayılarla da çalışır; sonuçlar a + bi biçiminde, tam kesirli gösterilir.</p></div>
+    <div><h3>Boyut</h3><p>Satır ve sütun sayısını 1 ile 10 arasında seç. Boyut değişince yazdığın değerler korunur.</p></div>
+    <div><h3>Satır işlemleri</h3><p><code>S₂ → S₂ − 3·S₁</code>: 2. satırdan 1. satırın 3 katını çıkar. <code>S₁ ↔ S₃</code>: iki satırın yerini değiştir. Değişen satırlar vurgulanır.</p></div>
+    <div><h3>Lineer programlama</h3><p>Amaç fonksiyonunu ve her kısıtı ayrı satıra yaz, işaretini (≤, ≥, =) menüden seç. Simpleks yöntemi her boyutta çalışır; grafik yöntemi iki değişkenli problemleri çizerek çözer.</p></div>
+    <div><h3>Devam et</h3><p>Sonuç bir matrisse, onu tek tıkla A matrisine aktarıp başka bir işleme geçebilirsin. Enter ile hesapla, ↑ ↓ ile hücreler arasında gez.</p></div>
+  </div>
+</section>
+<footer><p class=by>Murat Özkaya · Çanakkale Onsekiz Mart Üniversitesi</p><p>Tüm hesaplar tarayıcında, tam kesirli aritmetikle yapılır.</p></footer>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Kesirli aritmetik ---------- */
+const gcd = (a, b) => { if (a < 0n) a = -a; if (b < 0n) b = -b; while (b) { const t = a % b; a = b; b = t; } return a; };
+class Q {
+  constructor(n, d = 1n) {
+    if (d === 0n) throw new Error('Sıfıra bölme hatası.');
+    if (d < 0n) { n = -n; d = -d; }
+    const g = gcd(n, d); if (g > 1n) { n /= g; d /= g; }
+    this.n = n; this.d = d;
+  }
+  add(o) { return new Q(this.n * o.d + o.n * this.d, this.d * o.d); }
+  sub(o) { return new Q(this.n * o.d - o.n * this.d, this.d * o.d); }
+  mul(o) { return new Q(this.n * o.n, this.d * o.d); }
+  div(o) { if (o.n === 0n) throw new Error('Sıfıra bölme hatası.'); return new Q(this.n * o.d, this.d * o.n); }
+  neg() { return new Q(-this.n, this.d); }
+  abs() { return this.n < 0n ? this.neg() : this; }
+  get z() { return this.n === 0n; }
+  get one() { return this.n === 1n && this.d === 1n; }
+  get negv() { return this.n < 0n; }
+}
+const QZ = new Q(0n), Q1 = new Q(1n), QM = new Q(-1n);
+
+/* Karmaşık sayı: r + i·im, iki parça da tam kesir */
+class F {
+  constructor(r, i = QZ) { this.r = r; this.i = i; }
+  add(o) { return new F(this.r.add(o.r), this.i.add(o.i)); }
+  sub(o) { return new F(this.r.sub(o.r), this.i.sub(o.i)); }
+  mul(o) { return new F(this.r.mul(o.r).sub(this.i.mul(o.i)), this.r.mul(o.i).add(this.i.mul(o.r))); }
+  div(o) {
+    const m = o.r.mul(o.r).add(o.i.mul(o.i));
+    if (m.z) throw new Error('Sıfıra bölme hatası.');
+    return new F(this.r.mul(o.r).add(this.i.mul(o.i)).div(m), this.i.mul(o.r).sub(this.r.mul(o.i)).div(m));
+  }
+  neg() { return new F(this.r.neg(), this.i.neg()); }
+  abs() { return this.negv ? this.neg() : this; }
+  get z() { return this.r.z && this.i.z; }
+  get one() { return this.r.one && this.i.z; }
+  get cx() { return !this.r.z && !this.i.z; }
+  get negv() { return this.i.z ? this.r.negv : this.r.z ? this.i.negv : false; }
+}
+const Z = new F(QZ), ONE = new F(Q1), MONE = new F(QM);
+
+function num(s) {
+  s = String(s).replace(/\s+/g, '').replace(/,/g, '.').replace(/[−–]/g, '-').replace(/[*·]/g, '').replace(/[jJI]/g, 'i');
+  if (!s.includes('i')) return new F(numQ(s));
+  const t = s.match(/[+-]?[^+-]+/g) || [];
+  if (t.join('') !== s) throw 0;
+  let re = QZ, im = QZ;
+  for (const x of t) {
+    if (x.endsWith('i')) {
+      const c = x.slice(0, -1);
+      if (c.includes('i')) throw 0;
+      im = im.add(c === '' || c === '+' ? Q1 : c === '-' ? QM : numQ(c));
+    } else {
+      if (x.includes('i')) throw 0;
+      re = re.add(numQ(x));
+    }
+  }
+  return new F(re, im);
+}
+function numQ(s) {
+  if (s === '' || s === '-' || s === '+') return QZ;
+  const parts = s.split('/');
+  if (parts.length > 2) throw 0;
+  const dec = t => {
+    const m = t.match(/^([+-]?)(\d*)(?:\.(\d*))?$/);
+    if (!m || (m[2] === '' && !m[3])) throw 0;
+    const f = m[3] || '';
+    let v = BigInt((m[2] || '0') + f);
+    if (m[1] === '-') v = -v;
+    return new Q(v, 10n ** BigInt(f.length));
+  };
+  let r = dec(parts[0]);
+  if (parts[1] !== undefined) { const q = dec(parts[1]); if (q.z) throw 0; r = r.div(q); }
+  return r;
+}
+
+let DEC = false;
+function fq(x) {
+  if (DEC && x.d !== 1n) {
+    const v = Number(x.n) / Number(x.d);
+    return String(+v.toFixed(6)).replace('.', ',').replace('-', '−');
+  }
+  const a = x.n < 0n ? -x.n : x.n;
+  return (x.n < 0n ? '−' : '') + a + (x.d === 1n ? '' : '/' + x.d);
+}
+function fmt(x) {
+  if (x.i.z) return fq(x.r);
+  const a = x.i.abs(), co = a.one ? '' : fq(a);
+  if (x.r.z) return (x.i.negv ? '−' : '') + co + 'i';
+  return `${fq(x.r)} ${x.i.negv ? '−' : '+'} ${co}i`;
+}
+const pq = x => x.d === 1n ? String(x.n) : x.n + '/' + x.d;
+const plain = x => {
+  if (x.i.z) return pq(x.r);
+  const a = x.i.abs();
+  return (x.r.z ? '' : pq(x.r)) + (x.i.negv ? '-' : x.r.z ? '' : '+') + (a.one ? '' : pq(a)) + 'i';
+};
+const frac = x => !DEC && (x.r.d !== 1n || x.i.d !== 1n);
+const par = x => (x.negv || x.cx || frac(x)) ? '(' + fmt(x) + ')' : fmt(x);
+const coef = b => b.one ? '' : (b.cx ? '(' + fmt(b) + ')' : fmt(b));
+function qH(x) {
+  if (DEC || x.d === 1n) return fq(x);
+  const a = x.n < 0n ? -x.n : x.n;
+  return `<span class=q>${x.n < 0n ? '−' : ''}<span class=fr><i>${a}</i><i>${x.d}</i></span></span>`;
+}
+function fmtH(x) {
+  if (x.i.z) return qH(x.r);
+  const a = x.i.abs(), co = a.one ? '' : qH(a);
+  if (x.r.z) return `<span class=q>${x.i.negv ? '−' : ''}${co}i</span>`;
+  return `<span class=q>${qH(x.r)}&nbsp;${x.i.negv ? '−' : '+'}&nbsp;${co}i</span>`;
+}
+const xs = j => `x<sub>${j + 1}</sub>`;
+const Sr = i => `S<sub>${i + 1}</sub>`;
+
+/* ---------- Matris yardımcıları ---------- */
+const clone = M => M.map(r => r.slice());
+const eye = n => Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? ONE : Z));
+const tr = M => M[0].map((_, j) => M.map(r => r[j]));
+function mul(A, B) {
+  return A.map(r => B[0].map((_, j) => r.reduce((s, a, k) => s.add(a.mul(B[k][j])), Z)));
+}
+function mh(M, o = {}) {
+  const aug = o.aug || 0, C = M[0].length, hi = o.hi || [];
+  return `<span class=mw><table class=m><tbody>${M.map((r, i) => `<tr${hi.includes(i) ? ' class=hi' : ''}>${r.map((x, j) => {
+    const c = [aug && j === C - aug ? 'sep' : '', o.hc === j ? 'hc' : ''].filter(Boolean).join(' ');
+    return `<td${c ? ` class="${c}"` : ''}>${fmtH(x)}</td>`;
+  }).join('')}</tr>`).join('')}</tbody></table></span>`;
+}
+
+function rop(i, f, r) {
+  const a = f.abs();
+  return `${Sr(i)} → ${Sr(i)} ${f.negv ? '+' : '−'} ${a.one ? '' : par(a) + '·'}${Sr(r)}`;
+}
+
+/* Satır indirgeme: full=true ise Gauss-Jordan (indirgenmiş eşelon), aug = sağdaki pivot aranmayan sütun sayısı */
+function elim(M0, o = {}) {
+  const M = clone(M0), R = M.length, C = M[0].length, pc = C - (o.aug || 0), steps = [], piv = [];
+  let row = 0, sw = 0;
+  const snap = (t, hi) => steps.push({t, M: clone(M), hi, aug: o.aug || 0});
+  for (let col = 0; col < pc && row < R; col++) {
+    let p = row;
+    while (p < R && M[p][col].z) p++;
+    if (p === R) continue;
+    if (p !== row) {
+      [M[p], M[row]] = [M[row], M[p]]; sw++;
+      snap(`${Sr(row)} ↔ ${Sr(p)}: ${row + 1}. ve ${p + 1}. satırların yerini değiştir (pivot sıfır olmasın).`, [row, p]);
+    }
+    if (o.full && !M[row][col].one) {
+      const pv = M[row][col];
+      M[row] = M[row].map(x => x.div(pv));
+      snap(`${Sr(row)} → ${Sr(row)} ÷ ${par(pv)}: pivotu 1 yapmak için satırı böl.`, [row]);
+    }
+    const ops = [], hi = [];
+    for (let i = o.full ? 0 : row + 1; i < R; i++) {
+      if (i === row) continue;
+      const f = M[i][col].div(M[row][col]);
+      if (f.z) continue;
+      M[i] = M[i].map((x, j) => x.sub(f.mul(M[row][j])));
+      ops.push(rop(i, f, row)); hi.push(i);
+    }
+    if (ops.length) snap(`${col + 1}. sütunda pivotun ${o.full ? 'üstünü ve altını' : 'altını'} sıfırla:<br>${ops.join('<br>')}`, hi);
+    piv.push([row, col]); row++;
+  }
+  return {M, steps, piv, rank: row, sw};
+}
+function det(M) {
+  const e = elim(M);
+  if (e.rank < M.length) return Z;
+  let d = e.sw % 2 ? MONE : ONE;
+  e.M.forEach((r, i) => d = d.mul(r[i]));
+  return d;
+}
+function inverse(A) {
+  const n = A.length;
+  const e = elim(A.map((r, i) => [...r, ...eye(n)[i]]), {full: true, aug: n});
+  return {e, inv: e.rank < n ? null : e.M.map(r => r.slice(n))};
+}
+const stepsH = (steps, start = 1) => steps.map((s, k) => `<div class=step><p><b>Adım ${k + start}.</b> ${s.t}</p>${mh(s.M, {aug: s.aug, hi: s.hi})}</div>`).join('');
+function eqH(r, c) {
+  let t = '';
+  for (let j = 0; j < c; j++) {
+    const a = r[j]; if (a.z) continue;
+    const b = a.abs(), co = coef(b);
+    t += t ? ` ${a.negv ? '−' : '+'} ${co}${xs(j)}` : `${a.negv ? '−' : ''}${co}${xs(j)}`;
+  }
+  return (t || '0') + ' = ' + fmt(r[c]);
+}
+function exprH(k, terms) {
+  let t = k.z ? '' : fmt(k);
+  for (const [a, j] of terms) {
+    if (a.z) continue;
+    const b = a.abs(), co = coef(b);
+    t += t ? ` ${a.negv ? '−' : '+'} ${co}${xs(j)}` : `${a.negv ? '−' : ''}${co}${xs(j)}`;
+  }
+  return t || '0';
+}
+
+/* ---------- İşlemler ---------- */
+const OPS = {
+  carpim:      {s: 'Çarpma', t: 'Matris çarpımı', d: 'A’nın sütun sayısı B’nin satır sayısına eşit olmalı. Sonucun her elemanı, A’nın bir satırıyla B’nin bir sütununun karşılıklı elemanlarının çarpımlarının toplamıdır.', in: 'mul'},
+  determinant: {s: 'Determinant', t: 'Determinant', d: 'Kare matris gerekir. Matris satır işlemleriyle üst üçgen biçime getirilir; determinant köşegen elemanlarının çarpımıdır. Her satır değişimi işareti tersine çevirir.', in: 'sq', sq: 1},
+  kofaktor:    {s: 'Kofaktör', t: 'Kofaktör matrisi', d: 'Kare matris gerekir. Her eleman için o elemanın satırı ve sütunu silinir, kalan matrisin determinantı minördür (Mᵢⱼ). Kofaktör Cᵢⱼ = (−1)ⁱ⁺ʲ · Mᵢⱼ. Kofaktör matrisinin transpozu ek matristir: adj(A) = Cᵀ.', in: 'sq', sq: 1},
+  ters:        {s: 'Ters matris', t: 'Ters matris', d: 'Gauss-Jordan yöntemi: A’nın yanına birim matris eklenir, sol taraf birim matrise dönüşene kadar satır işlemi yapılır. Sağ tarafta A⁻¹ kalır.', in: 'sq', sq: 1},
+  gauss:       {s: 'Gauss-Jordan', t: 'Gauss-Jordan eliminasyonu', d: 'Doğrusal denklem sistemini genişletilmiş matrisle çözer. Sonuç tek çözüm, serbest değişkenli sonsuz çözüm ya da çözümsüz olabilir.', in: 'sys'},
+  cramer:      {s: 'Cramer kuralı', t: 'Cramer kuralı', d: 'Kare sistemler için: xᵢ = det(Aᵢ) / det(A). Aᵢ, A’nın i. sütunu yerine sağ taraf b konarak elde edilir. det(A) = 0 ise kural uygulanamaz.', in: 'sqsys'},
+  rank:        {s: 'Rank', t: 'Rank (mertebe)', d: 'Matris satır eşelon biçimine indirgenir; sıfır olmayan satırların sayısı matrisin rank’ıdır.', in: 'gen'},
+  kuvvet:      {s: 'Kuvvet', t: 'Matris kuvveti', d: 'Aⁿ, A’nın kendisiyle n kez çarpımıdır. n = 0 için birim matris, negatif n için (A⁻¹)ⁿ hesaplanır.', in: 'sq', sq: 1},
+  transpoz:    {s: 'Transpoz', t: 'Transpoz', d: 'Satırlar sütuna dönüşür: Aᵀ’nin (i, j) elemanı A’nın (j, i) elemanıdır.', in: 'gen'},
+  toplama:     {s: 'Toplama / çıkarma', t: 'Toplama ve çıkarma', d: 'İki matris aynı boyutta olmalı; karşılıklı elemanlar toplanır ya da çıkarılır.', in: 'add'},
+  'ters-yontem': {s: 'Ters matris yöntemi', t: 'Ters matris yöntemi', d: 'AX = b sistemini X = A⁻¹·b ile çözer. A kare ve tersinir olmalı.', in: 'sqsys'},
+  simpleks:    {s: 'Simpleks', t: 'Simpleks yöntemi', d: 'Doğrusal programlama problemini tablo (tableau) yöntemiyle çözer. Amaç fonksiyonunu ve her kısıtı ayrı satıra yaz, işaretini seç. ≥ ve = kısıtları için iki aşamalı yöntem (Faz 1 – Faz 2) kullanılır. Tüm değişkenler sıfır ya da pozitif kabul edilir.', in: 'lp', g: 'lp'},
+  grafik:      {s: 'Grafik yöntemi', t: 'Grafik yöntemi', d: 'İki değişkenli doğrusal programlama problemlerini çizerek çözer. Her kısıt bir doğru olarak çizilir, ortak uygun bölge taranır; optimum, uygun bölgenin köşe noktalarından birindedir. x₁, x₂ ≥ 0 kabul edilir.', in: 'lp2', g: 'lp'}
+};
+const SGN = {'<=': '≤', '>=': '≥', '=': '='};
+const COLS = ['#1e5bff', '#12a150', '#f59e0b', '#8b5cf6', '#0ea5e9', '#db2777', '#64748b', '#a16207', '#059669', '#7c3aed'];
+const lin = terms => {
+  let t = '';
+  for (const [a, nm] of terms) {
+    if (a.z) continue;
+    const ab = a.abs(), co = ab.one ? '' : fq(ab);
+    t += t ? ` ${a.negv ? '−' : '+'} ${co}${nm}` : `${a.negv ? '−' : ''}${co}${nm}`;
+  }
+  return t || '0';
+};
+function lpParse(key) {
+  const L = st[key];
+  const rq = (s, id, what) => {
+    const t = String(s).replace(/\s+/g, '').replace(/,/g, '.').replace(/[−–]/g, '-');
+    try { if (/i/i.test(t)) throw 0; return numQ(t); }
+    catch (e) { $(id)?.classList.add('bad'); throw new Error(`${what} anlaşılamadı: “${s}”. Lineer programlamada yalnızca gerçel sayılar (tam sayı, kesir, ondalık) kullanılabilir.`); }
+  };
+  return {
+    n: L.n, m: L.m, isMax: L.obj === 'max', sg: L.s.slice(),
+    c: L.c.map((s, j) => rq(s, `${key}-c-${j}`, `Amaç fonksiyonundaki x${j + 1} katsayısı`)),
+    A: L.A.map((r, i) => r.map((s, j) => rq(s, `${key}-a-${i}-${j}`, `${i + 1}. kısıttaki x${j + 1} katsayısı`))),
+    b: L.b.map((s, i) => rq(s, `${key}-b-${i}`, `${i + 1}. kısıtın sağ tarafı`))
+  };
+}
+const lpProblemH = (c, A, b, sg, isMax, X) => `<div class=step><p><b>Problem</b></p><div class=sys><div>${isMax ? 'Maks' : 'Min'} Z = ${lin(c.map((v, j) => [v, X[j]]))}</div>${A.map((r, i) => `<div>${lin(r.map((v, j) => [v, X[j]]))} ${SGN[sg[i]]} ${fq(b[i])}</div>`).join('')}<div>${X.join(', ')} ≥ 0</div></div></div>`;
+
+let st = {
+  op: 'determinant',
+  A: {r: 3, c: 3, v: [['2', '1', '-1'], ['-3', '-1', '2'], ['-2', '1', '2']]},
+  B: {r: 3, c: 2, v: [['1', '0'], ['2', '-1'], ['0', '3']]},
+  Y: {r: 3, c: 3, v: [['2', '1', '-1', '8'], ['-3', '-1', '2', '-11'], ['-2', '1', '2', '-3']]},
+  L: {obj: 'max', n: 2, m: 3, c: ['3', '5'], A: [['1', '0'], ['0', '2'], ['3', '2']], s: ['<=', '<=', '<='], b: ['4', '12', '18']},
+  G: {obj: 'max', n: 2, m: 3, c: ['3', '5'], A: [['1', '0'], ['0', '2'], ['3', '2']], s: ['<=', '<=', '<='], b: ['4', '12', '18']},
+  p: '3', sg: '+', det: true, dec: false, laLast: 'determinant', lpLast: 'simpleks'
+};
+const LPEX = {
+  max: {obj: 'max', n: 2, m: 3, c: ['3', '5'], A: [['1', '0'], ['0', '2'], ['3', '2']], s: ['<=', '<=', '<='], b: ['4', '12', '18']},
+  min: {obj: 'min', n: 2, m: 3, c: ['2', '3'], A: [['1', '1'], ['1', '3'], ['1', '0']], s: ['>=', '>=', '<='], b: ['4', '6', '5']}
+};
+function resizeL(key, n, m) {
+  const L = st[key];
+  L.c = Array.from({length: n}, (_, j) => L.c[j] ?? '');
+  L.A = Array.from({length: m}, (_, i) => Array.from({length: n}, (_, j) => L.A[i]?.[j] ?? ''));
+  L.s = Array.from({length: m}, (_, i) => L.s[i] ?? '<=');
+  L.b = Array.from({length: m}, (_, i) => L.b[i] ?? '');
+  L.n = n; L.m = m;
+}
+let lastRes = null;
+
+function resize(m, r, c) {
+  m.v = Array.from({length: r}, (_, i) => Array.from({length: c}, (_, j) => m.v[i]?.[j] ?? ''));
+  m.r = r; m.c = c;
+}
+function resizeY(r, c) {
+  const Y = st.Y, oc = Y.c;
+  Y.v = Array.from({length: r}, (_, i) => [...Array.from({length: c}, (_, j) => j < oc ? (Y.v[i]?.[j] ?? '') : ''), Y.v[i]?.[oc] ?? '']);
+  Y.r = r; Y.c = c;
+}
+function constrain() {
+  const k = OPS[st.op].in;
+  if (k === 'sq' && st.A.r !== st.A.c) resize(st.A, st.A.r, st.A.r);
+  if (k === 'mul' && st.B.r !== st.A.c) resize(st.B, st.A.c, st.B.c);
+  if (k === 'add' && (st.B.r !== st.A.r || st.B.c !== st.A.c)) resize(st.B, st.A.r, st.A.c);
+  if (k === 'sqsys' && st.Y.r !== st.Y.c) resizeY(st.Y.c, st.Y.c);
+}
+
+function P(key, name) {
+  return st[key].v.map((r, i) => r.map((s, j) => {
+    try { return num(s); }
+    catch (e) {
+      $(`${key}-${i}-${j}`)?.classList.add('bad');
+      throw new Error(`${name}: ${i + 1}. satır, ${j + 1}. sütundaki “${s}” değeri anlaşılamadı. Tam sayı, 3/4 gibi kesir, 0,5 gibi ondalık ya da 2+3i gibi karmaşık sayı yaz.`);
+    }
+  }));
+}
+const sysParts = () => { const M = P('Y', 'Sistem'), n = st.Y.c; return {M, A: M.map(r => r.slice(0, n)), b: M.map(r => [r[n]])}; };
+
+const CALC = {
+  determinant() {
+    const A = P('A', 'A matrisi'), n = A.length, e = elim(A);
+    const d = det(A);
+    let h = `<div class=ans>det(A) = ${fmtH(d)}</div>`;
+    if (!st.det) return {h};
+    h += `<div class=step><p>Başlangıç matrisi:</p>${mh(A)}</div>`;
+    h += e.steps.length ? stepsH(e.steps) : '<p>Matris zaten üst üçgen biçimde.</p>';
+    if (e.rank < n) h += `<div class=step><p>Bir sütunda pivot bulunamadı, yani köşegende sıfır var. Bu durumda determinant <b>0</b>.</p></div>`;
+    else {
+      const k = e.sw, diag = e.M.map((r, i) => par(r[i])).join(' · ');
+      h += `<div class=step><p>Determinant, üst üçgen matrisin köşegen elemanlarının çarpımıdır${k ? `. ${k} kez satır değiştirildiği için sonuç (−1)<sup>${k}</sup> ile çarpılır` : ''}:</p><p class=eq>det(A) = ${k ? `(−1)<sup>${k}</sup> · ` : ''}${diag} = <b>${fmt(d)}</b></p></div>`;
+    }
+    return {h};
+  },
+  kofaktor() {
+    const A = P('A', 'A matrisi'), n = A.length;
+    const minor = (i, j) => A.filter((_, r) => r !== i).map(r => r.filter((_, c) => c !== j));
+    const parts = [];
+    const C = A.map((row, i) => row.map((_, j) => {
+      if (n === 1) return ONE;
+      const Mi = minor(i, j), m = det(Mi), s = (i + j) % 2 ? -1 : 1, c = s < 0 ? m.neg() : m;
+      if (st.det && n <= 5) parts.push(`<div class=step><p><b>C<sub>${i + 1}${j + 1}</sub></b>: ${i + 1}. satır ve ${j + 1}. sütun silinir.</p><div class=row>M<sub>${i + 1}${j + 1}</sub> = det ${mh(Mi)} = ${fmtH(m)}</div><p class=eq>C<sub>${i + 1}${j + 1}</sub> = (−1)<sup>${i + 1}+${j + 1}</sup> · ${par(m)} = <b>${fmt(c)}</b></p></div>`);
+      return c;
+    }));
+    const adj = tr(C), D = det(A);
+    let h = `<div class=ans>C = ${mh(C)}</div>`;
+    if (st.det) {
+      h += `<div class=step><p>Başlangıç matrisi:</p>${mh(A)}${n === 1 ? '<p>1×1 matrisin kofaktörü tanım gereği 1’dir.</p>' : ''}</div>`;
+      h += parts.join('');
+      if (n > 5) h += `<div class=step><p>Matris büyük olduğu için her elemanın minör adımları gösterilmiyor; sonuç yukarıda.</p></div>`;
+      h += `<div class=step><p>Ek matris (adjoint), kofaktör matrisinin transpozudur:</p><div class=row>adj(A) = C<sup>T</sup> = ${mh(adj)}</div>`;
+      h += D.z
+        ? `<p style="margin-top:10px">det(A) = 0 olduğu için A’nın tersi yok.</p></div>`
+        : `<p style="margin-top:10px">det(A) = ${fmt(D)} olduğundan A<sup>−1</sup> = adj(A) / det(A):</p><div class=row>A<sup>−1</sup> = ${mh(adj.map(r => r.map(x => x.div(D))))}</div></div>`;
+    }
+    return {h, res: C};
+  },
+  ters() {
+    const A = P('A', 'A matrisi'), n = A.length, {e, inv} = inverse(A);
+    let h = inv ? `<div class=ans>A<sup>−1</sup> = ${mh(inv)}</div>` : `<div class=ans>Ters matris yok<small>A tekil bir matris (det A = 0); satır indirgemede sol tarafta birim matris elde edilemiyor.</small></div>`;
+    if (st.det) {
+      h += `<div class=step><p>A’nın sağına ${n}×${n} birim matris eklenir: [A | I]</p>${mh(A.map((r, i) => [...r, ...eye(n)[i]]), {aug: n})}</div>`;
+      h += stepsH(e.steps);
+      if (inv) h += `<div class=step><p>Sol taraf birim matrise dönüştü; sağ taraf A<sup>−1</sup>’dir.</p></div>`;
+    }
+    return {h, res: inv};
+  },
+  gauss() {
+    const M = P('Y', 'Sistem'), c = st.Y.c, R = M.length;
+    const e = elim(M, {full: true, aug: 1}), E = e.M;
+    let bad = -1;
+    for (let i = e.rank; i < R; i++) if (!E[i][c].z) { bad = i; break; }
+    let h;
+    if (bad >= 0) {
+      h = `<div class=ans>Çözüm yok<small>Sistem tutarsız: indirgenmiş matrisin ${bad + 1}. satırı 0 = ${fmt(E[bad][c])} veriyor.</small></div>`;
+    } else {
+      const pc = new Map(e.piv.map(([r, col]) => [col, r]));
+      const free = [...Array(c).keys()].filter(j => !pc.has(j));
+      const lines = [...Array(c).keys()].map(j => pc.has(j)
+        ? `<span>${xs(j)} = ${exprH(E[pc.get(j)][c], free.map(k => [E[pc.get(j)][k].neg(), k]))}</span>`
+        : `<span>${xs(j)} serbest</span>`);
+      h = free.length
+        ? `<div class=ans><small>Sonsuz sayıda çözüm var; ${free.map(xs).join(', ')} serbest değişken${free.length > 1 ? 'ler' : ''}.</small><div class=lst>${lines.join('')}</div></div>`
+        : `<div class=ans><small>Sistemin tek çözümü var.</small><div class=lst>${lines.join('')}</div></div>`;
+    }
+    if (st.det) {
+      h += `<div class=step><p>Denklem sistemi:</p><div class=sys>${M.map(r => `<div>${eqH(r, c)}</div>`).join('')}</div><p>Genişletilmiş matris [A | b]:</p>${mh(M, {aug: 1})}</div>`;
+      h += stepsH(e.steps);
+      h += `<div class=step><p>İndirgenmiş satır eşelon biçimi denklem olarak:</p><div class=sys>${E.map(r => `<div>${eqH(r, c)}</div>`).join('')}</div></div>`;
+    }
+    return {h};
+  },
+  cramer() {
+    const {M, A, b} = sysParts(), n = A.length, D = det(A);
+    if (D.z) return {h: `<div class=ans>Uygulanamaz<small>det(A) = 0 olduğu için sistemin tek bir çözümü yok. Sonsuz çözüm mü yoksa çözümsüz mü olduğunu görmek için <a href="#gauss">Gauss-Jordan</a> sayfasını kullan.</small></div>${st.det ? `<div class=step><p>Katsayı matrisi:</p>${mh(A)}<p class=eq>det(A) = 0</p></div>` : ''}`};
+    const xsV = [], parts = [];
+    for (let i = 0; i < n; i++) {
+      const Ai = A.map((r, k) => r.map((x, j) => j === i ? b[k][0] : x));
+      const Di = det(Ai), xi = Di.div(D);
+      xsV.push(`<span>${xs(i)} = ${fmtH(xi)}</span>`);
+      parts.push(`<div class=step><p>A<sub>${i + 1}</sub>: ${i + 1}. sütun yerine b konur.</p>${mh(Ai, {hc: i})}<p class=eq>det(A<sub>${i + 1}</sub>) = ${fmt(Di)} &nbsp;⇒&nbsp; ${xs(i)} = ${par(Di)} / ${par(D)} = <b>${fmt(xi)}</b></p></div>`);
+    }
+    let h = `<div class=ans><div class=lst>${xsV.join('')}</div></div>`;
+    if (st.det) h += `<div class=step><p>Sistem:</p><div class=sys>${M.map(r => `<div>${eqH(r, n)}</div>`).join('')}</div><p>Katsayı matrisi A:</p>${mh(A)}<p class=eq>det(A) = <b>${fmt(D)}</b></p></div>` + parts.join('');
+    return {h};
+  },
+  rank() {
+    const A = P('A', 'A matrisi'), e = elim(A);
+    let h = `<div class=ans>rank(A) = ${e.rank}</div>`;
+    if (st.det) {
+      h += `<div class=step><p>Başlangıç matrisi:</p>${mh(A)}</div>`;
+      h += e.steps.length ? stepsH(e.steps) : '<p>Matris zaten satır eşelon biçiminde.</p>';
+      h += `<div class=step><p>Satır eşelon biçiminde sıfır olmayan ${e.rank} satır var, dolayısıyla rank = <b>${e.rank}</b>.</p></div>`;
+    }
+    return {h};
+  },
+  kuvvet() {
+    const A = P('A', 'A matrisi'), n = A.length, ps = String(st.p).trim().replace('−', '-');
+    if (!/^-?\d+$/.test(ps)) throw new Error('Üs bir tam sayı olmalı (örneğin 3, 0 veya −2).');
+    let p = parseInt(ps, 10);
+    if (Math.abs(p) > 100) throw new Error('Üs −100 ile 100 arasında olmalı.');
+    let base = A, nm = 'A', h2 = '';
+    if (p < 0) {
+      const {inv} = inverse(A);
+      if (!inv) throw new Error('A tekil (det A = 0), bu yüzden negatif kuvveti tanımsız.');
+      base = inv; nm = 'A<sup>−1</sup>'; p = -p;
+      h2 += `<div class=step><p>Negatif üs için önce ters matris bulunur:</p><div class=row>A<sup>−1</sup> = ${mh(inv)}</div></div>`;
+    }
+    let R = eye(n);
+    if (p > 0) {
+      if (st.det && p <= 12) {
+        R = base;
+        for (let k = 2; k <= p; k++) {
+          R = mul(R, base);
+          h2 += `<div class=step><p>(${nm})<sup>${k}</sup> = (${nm})<sup>${k - 1}</sup> · ${nm}</p>${mh(R)}</div>`;
+        }
+      } else {
+        let b = base, q = p; R = null;
+        while (q > 0) { if (q & 1) R = R ? mul(R, b) : b; q >>= 1; if (q) b = mul(b, b); }
+        if (st.det) h2 += `<div class=step><p>Üs büyük olduğu için ardışık kare alma yöntemiyle hesaplandı.</p></div>`;
+      }
+    } else if (st.det) h2 += `<div class=step><p>Sıfırıncı kuvvet birim matristir.</p></div>`;
+    return {h: `<div class=ans>A<sup>${ps.replace('-', '−')}</sup> = ${mh(R)}</div>` + (st.det ? h2 : ''), res: R};
+  },
+  transpoz() {
+    const A = P('A', 'A matrisi'), T = tr(A);
+    let h = `<div class=ans>A<sup>T</sup> = ${mh(T)}</div>`;
+    if (st.det) h += `<div class=step><p>A’nın ${A.length} satırı, A<sup>T</sup>’nin ${A.length} sütunu olur.</p><div class=row>A = ${mh(A)}</div></div>`;
+    return {h, res: T};
+  },
+  carpim() {
+    const A = P('A', 'A matrisi'), B = P('B', 'B matrisi'), C = mul(A, B);
+    let h = `<div class=ans>A · B = ${mh(C)}</div>`;
+    if (st.det) {
+      h += `<div class=step><div class=row>${mh(A)} · ${mh(B)} = ${mh(C)}</div><p style="margin-top:10px">Boyutlar: (${A.length}×${A[0].length}) · (${B.length}×${B[0].length}) = ${C.length}×${C[0].length}</p></div>`;
+      if (C.length * C[0].length <= 36 && A[0].length <= 8) {
+        const lines = [];
+        C.forEach((r, i) => r.forEach((x, j) => lines.push(`<div class=eq>c<sub>${i + 1}${j + 1}</sub> = ${A[i].map((a, k) => `${par(a)}·${par(B[k][j])}`).join(' + ')} = <b>${fmt(x)}</b></div>`)));
+        h += `<div class=step><p>Her eleman, A’nın satırı ile B’nin sütununun çarpımlarının toplamı:</p>${lines.join('')}</div>`;
+      }
+    }
+    return {h, res: C};
+  },
+  toplama() {
+    const A = P('A', 'A matrisi'), B = P('B', 'B matrisi'), s = st.sg === '-' ? '−' : '+';
+    const C = A.map((r, i) => r.map((x, j) => s === '+' ? x.add(B[i][j]) : x.sub(B[i][j])));
+    let h = `<div class=ans>A ${s} B = ${mh(C)}</div>`;
+    if (st.det) h += `<div class=step><p>Karşılıklı elemanlar ${s === '+' ? 'toplanır' : 'çıkarılır'}:</p><div class=row>${mh(A)} ${s} ${mh(B)} = ${mh(C)}</div></div>`;
+    return {h, res: C};
+  },
+  simpleks() {
+    const {n, m, c, A, b, sg, isMax} = lpParse('L'), notes = [];
+    const sub = (v, k) => `${v}<sub>${k}</sub>`;
+    const lt = (p, q) => p.sub(q).negv;
+    const X = Array.from({length: n}, (_, j) => sub('x', j + 1));
+    let h0 = lpProblemH(c, A, b, sg, isMax, X);
+    for (let i = 0; i < m; i++) if (b[i].negv) {
+      A[i] = A[i].map(x => x.neg()); b[i] = b[i].neg();
+      sg[i] = sg[i] === '<=' ? '>=' : sg[i] === '>=' ? '<=' : '=';
+      notes.push(`${i + 1}. kısıtın sağ tarafı negatif olduğu için kısıt −1 ile çarpıldı ve işaret yön değiştirdi.`);
+    }
+
+    /* Standart biçim: aylak, artık ve yapay değişkenler */
+    const names = X.slice(), kinds = X.map(() => 'x'), T = A.map(r => r.slice()), basis = [];
+    const addCol = (nm, kind, row, v) => { names.push(nm); kinds.push(kind); T.forEach((r, i) => r.push(i === row ? v : QZ)); return names.length - 1; };
+    let sc = 0, ac = 0;
+    for (let i = 0; i < m; i++) {
+      if (sg[i] === '<=') basis[i] = addCol(sub('s', ++sc), 's', i, Q1);
+      else if (sg[i] === '>=') { addCol(sub('s', ++sc), 's', i, QM); basis[i] = addCol(sub('a', ++ac), 'a', i, Q1); }
+      else basis[i] = addCol(sub('a', ++ac), 'a', i, Q1);
+    }
+    let N = names.length;
+    T.forEach((r, i) => r.push(b[i]));
+    h0 += `<div class=step>${notes.map(t => `<p>${t}</p>`).join('')}<p><b>Standart biçim.</b> ≤ kısıtlarına aylak değişken (+s) eklenir; ≥ kısıtlarından artık değişken (−s) çıkarılıp yapay değişken (a) eklenir; = kısıtlarına yapay değişken eklenir.</p><div class=sys>${T.map(r => `<div>${lin(r.slice(0, N).map((v, j) => [v, names[j]]))} = ${fq(r[N])}</div>`).join('')}<div>${names.join(', ')} ≥ 0</div></div>${isMax ? '' : '<p>Minimizasyon problemi, Z′ = −Z maksimize edilerek çözülür.</p>'}</div>`;
+
+    let z = [];
+    const steps = [];
+    const tab = (zn, hl = {}) => {
+      const {k, r, rat} = hl;
+      return `<div class=mw><table class=tb><thead><tr><th>Temel</th>${names.map((nm, j) => `<th${j === k ? ' class=pc' : ''}>${nm}</th>`).join('')}<th>Çözüm</th>${rat ? '<th>Oran</th>' : ''}</tr></thead><tbody>${T.map((row, i) => `<tr${i === r ? ' class=pr' : ''}><th>${names[basis[i]]}</th>${row.slice(0, N).map((x, j) => `<td${j === k ? (i === r ? ' class=pv' : ' class=pc') : ''}>${qH(x)}</td>`).join('')}<td>${qH(row[N])}</td>${rat ? `<td>${rat[i] ? qH(rat[i]) : '—'}</td>` : ''}</tr>`).join('')}<tr class=zr><th>${zn}</th>${z.slice(0, N).map((x, j) => `<td${j === k ? ' class=pc' : ''}>${qH(x)}</td>`).join('')}<td>${qH(z[N])}</td>${rat ? '<td></td>' : ''}</tr></tbody></table></div>`;
+    };
+    const cf = f => { const a = f.abs(); return a.one ? '' : par(new F(a)) + '·'; };
+    const pivot = (r, k, zn) => {
+      const pv = T[r][k], ops = [];
+      if (!pv.one) { T[r] = T[r].map(x => x.div(pv)); ops.push(`${Sr(r)} → ${Sr(r)} ÷ ${par(new F(pv))} (pivotu 1 yap)`); }
+      T.forEach((row, i) => {
+        if (i === r) return;
+        const f = row[k]; if (f.z) return;
+        T[i] = row.map((x, j) => x.sub(f.mul(T[r][j])));
+        ops.push(`${Sr(i)} → ${Sr(i)} ${f.negv ? '+' : '−'} ${cf(f)}${Sr(r)}`);
+      });
+      const f = z[k];
+      if (!f.z) { z = z.map((x, j) => x.sub(f.mul(T[r][j]))); ops.push(`${zn} → ${zn} ${f.negv ? '+' : '−'} ${cf(f)}${Sr(r)}`); }
+      basis[r] = k;
+      return ops;
+    };
+    const run = (zn, title) => {
+      for (let g = 0; g < 100; g++) {
+        let k = -1;
+        for (let j = 0; j < N; j++) if (z[j].negv && (k < 0 || (g < 30 && lt(z[j], z[k])))) k = j;
+        if (k < 0) { steps.push(`<div class=step><p><b>${title} – son tablo.</b> ${zn} satırında negatif katsayı kalmadı, bu aşama tamamlandı.</p>${tab(zn)}</div>`); return 'opt'; }
+        const rat = T.map(row => row[k].n > 0n ? row[N].div(row[k]) : null);
+        let r = -1;
+        rat.forEach((v, i) => { if (v && (r < 0 || lt(v, rat[r]) || (!lt(rat[r], v) && basis[i] < basis[r]))) r = i; });
+        if (r < 0) { steps.push(`<div class=step><p><b>${title} – tablo ${g + 1}.</b> Giren değişken ${names[k]}, ancak bu sütunda pozitif eleman yok; oran testi yapılamıyor.</p>${tab(zn, {k})}</div>`); return 'unb'; }
+        const head = `<p><b>${title} – tablo ${g + 1}.</b> Giren değişken <b>${names[k]}</b> (${zn} satırındaki en negatif katsayı: ${fq(z[k])}). Oran testinde en küçük oran ${fq(rat[r])} → çıkan değişken <b>${names[basis[r]]}</b>. Pivot elemanı ${fq(T[r][k])}.</p>`;
+        const tb = tab(zn, {k, r, rat});
+        const ops = pivot(r, k, zn);
+        steps.push(`<div class=step>${head}${tb}<p>Satır işlemleri:<br>${ops.join('<br>')}</p></div>`);
+      }
+      throw new Error('Simpleks yöntemi 100 adımda sonuçlanmadı.');
+    };
+
+    /* Faz 1 */
+    const arts = kinds.map((kd, j) => kd === 'a' ? j : -1).filter(j => j >= 0);
+    if (arts.length) {
+      z = Array.from({length: N + 1}, (_, j) => kinds[j] === 'a' ? Q1 : QZ);
+      basis.forEach((bj, i) => { if (kinds[bj] === 'a') z = z.map((x, j) => x.sub(T[i][j])); });
+      steps.push(`<div class=step><p><b>Faz 1.</b> Önce yapay değişkenleri sıfırlayan bir başlangıç çözümü aranır: W = ${arts.map(j => names[j]).join(' + ')} en küçüklenir (−W en büyüklenir). Temeldeki yapay değişkenlerin −W satırındaki katsayıları satır işlemleriyle sıfırlandı.</p></div>`);
+      run('−W', 'Faz 1');
+      if (z[N].negv) return {h: `<div class=ans>Uygun çözüm yok<small>Faz 1 sonunda yapay değişkenler sıfırlanamadı (W = ${fq(z[N].neg())} > 0). Kısıtların hepsini aynı anda sağlayan bir nokta yok.</small></div>` + (st.det ? h0 + steps.join('') : '')};
+      const drop = [];
+      basis.forEach((bj, i) => {
+        if (kinds[bj] !== 'a') return;
+        const j = kinds.findIndex((kd, jj) => kd !== 'a' && !T[i][jj].z);
+        if (j >= 0) pivot(i, j, '−W'); else drop.push(i);
+      });
+      const keep = kinds.map((kd, j) => kd !== 'a' ? j : -1).filter(j => j >= 0);
+      const remap = new Map(keep.map((j, nj) => [j, nj]));
+      const rows = T.map((_, i) => i).filter(i => !drop.includes(i));
+      const nT = rows.map(i => [...keep.map(j => T[i][j]), T[i][N]]), nB = rows.map(i => remap.get(basis[i]));
+      const nn = keep.map(j => names[j]), nk = keep.map(j => kinds[j]);
+      T.splice(0, T.length, ...nT); basis.splice(0, basis.length, ...nB);
+      names.splice(0, names.length, ...nn); kinds.splice(0, kinds.length, ...nk);
+      N = names.length;
+      steps.push(`<div class=step><p>W = 0: uygun bir başlangıç çözümü bulundu. Yapay değişken sütunları tablodan çıkarılır${drop.length ? ` (${drop.length} gereksiz kısıt satırı da silindi)` : ''}.</p></div>`);
+    }
+
+    /* Faz 2 (ya da tek aşama) */
+    z = Array.from({length: N + 1}, (_, j) => j < n ? (isMax ? c[j].neg() : c[j]) : QZ);
+    basis.forEach((bj, i) => { const f = z[bj]; if (!f.z) z = z.map((x, j) => x.sub(f.mul(T[i][j]))); });
+    const zn = isMax ? 'Z' : 'Z′';
+    steps.push(`<div class=step><p><b>${arts.length ? 'Faz 2' : 'Başlangıç tablosu'}.</b> ${isMax ? 'Z satırına amaç katsayılarının negatifleri yazılır' : 'Z′ = −Z olduğundan Z′ satırına amaç katsayıları aynen yazılır'}${arts.length ? '; temel değişkenlerin bu satırdaki katsayıları satır işlemleriyle sıfırlanır' : ''}. ${zn} satırında negatif katsayı kaldıkça en negatif sütun tabana girer.</p></div>`);
+    const res = run(zn, arts.length ? 'Faz 2' : 'Simpleks');
+    if (res === 'unb') return {h: `<div class=ans>Sınırsız çözüm<small>Amaç fonksiyonu ${isMax ? 'sınırsız büyüyebilir' : 'sınırsız küçülebilir'}; sonlu bir optimum yok.</small></div>` + (st.det ? h0 + steps.join('') : '')};
+    const val = Array.from({length: N}, () => QZ);
+    basis.forEach((bj, i) => val[bj] = T[i][N]);
+    const Zv = isMax ? z[N] : z[N].neg();
+    const alt = names.some((_, j) => !basis.includes(j) && z[j].z);
+    let h = `<div class=ans>Z<sub>${isMax ? 'maks' : 'min'}</sub> = ${qH(Zv)}<div class=lst>${X.map((nm, j) => `<span>${nm} = ${qH(val[j])}</span>`).join('')}</div>${alt ? '<small>Temel dışı bir değişkenin Z satırındaki katsayısı 0: aynı Z değerini veren başka (alternatif) optimum çözümler de var.</small>' : ''}</div>`;
+    if (st.det) {
+      const sl = names.map((nm, j) => kinds[j] === 's' ? `${nm} = ${fq(val[j])}` : '').filter(Boolean);
+      h += h0 + steps.join('') + `<div class=step><p><b>Sonuç.</b> ${X.map((nm, j) => `${nm} = ${fq(val[j])}`).join(', ')} için Z = ${fq(Zv)}.${sl.length ? ` Aylak/artık değişkenler: ${sl.join(', ')}.` : ''}</p></div>`;
+    }
+    return {h};
+  },
+  grafik() {
+    const {m, c, A, b, sg, isMax} = lpParse('G');
+    const f = q => Number(q.n) / Number(q.d);
+    const X = ['x<sub>1</sub>', 'x<sub>2</sub>'];
+    const sat = (v, s) => s === '<=' ? !(v.n > 0n) : s === '>=' ? !v.negv : v.z;
+    const ok = (x, y) => !x.negv && !y.negv && A.every((r, i) => sat(r[0].mul(x).add(r[1].mul(y)).sub(b[i]), sg[i]));
+    const lines = A.map((r, i) => [r[0], r[1], b[i]]).concat([[Q1, QZ, QZ], [QZ, Q1, QZ]]);
+    let pts = [];
+    for (let p = 0; p < lines.length; p++) for (let q = p + 1; q < lines.length; q++) {
+      const [a1, b1, r1] = lines[p], [a2, b2, r2] = lines[q];
+      const D = a1.mul(b2).sub(b1.mul(a2));
+      if (D.z) continue;
+      const x = r1.mul(b2).sub(b1.mul(r2)).div(D), y = a1.mul(r2).sub(r1.mul(a2)).div(D);
+      if (ok(x, y) && !pts.some(P => P.x.sub(x).z && P.y.sub(y).z)) pts.push({x, y});
+    }
+    if (pts.length) {
+      const cx = pts.reduce((s, P) => s + f(P.x), 0) / pts.length, cy = pts.reduce((s, P) => s + f(P.y), 0) / pts.length;
+      pts.sort((P, R) => Math.atan2(f(P.y) - cy, f(P.x) - cx) - Math.atan2(f(R.y) - cy, f(R.x) - cx));
+      const s0 = pts.findIndex(P => P.x.z && P.y.z);
+      if (s0 > 0) pts = pts.slice(s0).concat(pts.slice(0, s0));
+      pts.forEach((P, i) => { P.lab = String.fromCharCode(65 + (i % 26)) + (i >= 26 ? Math.floor(i / 26) : ''); P.z = c[0].mul(P.x).add(c[1].mul(P.y)); });
+    }
+    /* Uygun bölgenin sınırsız yönleri */
+    const dirs = [[Q1, QZ], [QZ, Q1]];
+    A.forEach(r => { if (!(r[0].z && r[1].z)) dirs.push([r[1], r[0].neg()], [r[1].neg(), r[0]]); });
+    const cone = dirs.filter(([dx, dy]) => !dx.negv && !dy.negv && !(dx.z && dy.z) && A.every((r, i) => sat(r[0].mul(dx).add(r[1].mul(dy)), sg[i])));
+    const infeas = !pts.length;
+    const unb = !infeas && cone.some(([dx, dy]) => { const v = c[0].mul(dx).add(c[1].mul(dy)); return isMax ? v.n > 0n : v.negv; });
+    let best = null, opt = [];
+    if (!infeas && !unb) {
+      best = pts.reduce((B, P) => (B === null || (isMax ? B.sub(P.z).negv : P.z.sub(B).negv)) ? P.z : B, null);
+      opt = pts.filter(P => P.z.sub(best).z);
+    }
+    /* Çizim verisi */
+    const xs = [1], ys = [1];
+    pts.forEach(P => { xs.push(f(P.x)); ys.push(f(P.y)); });
+    A.forEach((r, i) => { if (!r[0].z) { const v = f(b[i].div(r[0])); if (v > 0) xs.push(v); } if (!r[1].z) { const v = f(b[i].div(r[1])); if (v > 0) ys.push(v); } });
+    const k = cone.length ? 1.5 : 1.2, Xm = Math.max(...xs) * k, Ym = Math.max(...ys) * k;
+    const clip = (poly, a, bb, r, s) => {
+      const g = P => a * P[0] + bb * P[1] - r, keep = s === '<=' ? (P => g(P) <= 1e-9) : (P => g(P) >= -1e-9), out = [];
+      poly.forEach((P, i) => {
+        const R = poly[(i + 1) % poly.length], kp = keep(P), kr = keep(R);
+        if (kp) out.push(P);
+        if (kp !== kr) { const t = g(P) / (g(P) - g(R)); out.push([P[0] + t * (R[0] - P[0]), P[1] + t * (R[1] - P[1])]); }
+      });
+      return out;
+    };
+    let poly = infeas ? [] : [[0, 0], [Xm, 0], [Xm, Ym], [0, Ym]];
+    A.forEach((r, i) => {
+      if (!poly.length) return;
+      const a = f(r[0]), bb = f(r[1]), rr = f(b[i]);
+      if (sg[i] === '=') { poly = clip(clip(poly, a, bb, rr, '<='), a, bb, rr, '>='); } else poly = clip(poly, a, bb, rr, sg[i]);
+    });
+    GD = {Xm, Ym, poly, cons: A.map((r, i) => [f(r[0]), f(r[1]), f(b[i])]), pts: pts.map(P => ({x: f(P.x), y: f(P.y), lab: P.lab, opt: opt.includes(P)})), iso: best ? [f(c[0]), f(c[1]), f(best)] : null};
+
+    /* Metin */
+    let ans;
+    if (infeas) ans = `<div class=ans>Uygun çözüm yok<small>Kısıtların ortak bölgesi boş; hepsini aynı anda sağlayan bir nokta yok.</small></div>`;
+    else if (unb) ans = `<div class=ans>Sınırsız çözüm<small>Uygun bölge sınırsız ve amaç fonksiyonu bu yönde ${isMax ? 'sınırsız büyüyor' : 'sınırsız küçülüyor'}; sonlu bir optimum yok.</small></div>`;
+    else ans = `<div class=ans>Z<sub>${isMax ? 'maks' : 'min'}</sub> = ${qH(best)}<div class=lst><span>x<sub>1</sub> = ${qH(opt[0].x)}</span><span>x<sub>2</sub> = ${qH(opt[0].y)}</span></div>${opt.length > 1 ? `<small>Alternatif optimum: ${opt.map(P => P.lab).join('–')} kenarı üzerindeki her nokta aynı Z değerini verir.</small>` : ''}</div>`;
+    let h = ans + `<div class=step><p><b>Grafik.</b> ${infeas ? 'Kısıt doğruları çizildi; ortak uygun bölge yok.' : `Mavi taralı alan uygun çözüm bölgesi${cone.length ? ' (bölge sınırsız, grafikte bir kısmı görünüyor)' : ''}; harfler köşe noktaları.${best ? ' Kırmızı nokta optimum, kesikli kırmızı çizgi optimumdan geçen eş-Z doğrusu.' : ''}`}</p><svg class=gm id=gm role=img aria-label="Uygun bölge, kısıt doğruları ve köşe noktalarının grafiği"></svg></div>`;
+    if (st.det) {
+      const ctab = `<div class=mw><table class=tb><thead><tr><th>Kısıt</th><th>Doğru</th><th>x<sub>1</sub> = 0 iken</th><th>x<sub>2</sub> = 0 iken</th><th>(0, 0) noktası</th></tr></thead><tbody>${A.map((r, i) => {
+        const y0 = r[1].z ? '—' : `x<sub>2</sub> = ${fq(b[i].div(r[1]))}`, x0 = r[0].z ? '—' : `x<sub>1</sub> = ${fq(b[i].div(r[0]))}`;
+        return `<tr><th style="color:${COLS[i % COLS.length]}">(${i + 1})</th><td>${lin(r.map((v, j) => [v, X[j]]))} = ${fq(b[i])}</td><td>${y0}</td><td>${x0}</td><td>${sat(QZ.sub(b[i]), sg[i]) ? 'sağlar' : 'sağlamaz'}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+      const ptab = pts.length ? `<div class=mw><table class=tb><thead><tr><th>Nokta</th><th>x<sub>1</sub></th><th>x<sub>2</sub></th><th>Z = ${lin(c.map((v, j) => [v, X[j]]))}</th></tr></thead><tbody>${pts.map(P => `<tr${opt.includes(P) ? ' class=op' : ''}><th>${P.lab}</th><td>${qH(P.x)}</td><td>${qH(P.y)}</td><td>${qH(P.z)}</td></tr>`).join('')}</tbody></table></div>` : '';
+      h += lpProblemH(c, A, b, sg, isMax, X)
+        + `<div class=step><p><b>1. Kısıt doğruları.</b> Her kısıt eşitlik olarak düşünülüp bir doğru çizilir; eksenleri kestiği noktalar aşağıda. (0, 0) noktası kısıtı sağlıyorsa uygun taraf orijinin bulunduğu taraftır, sağlamıyorsa öbür taraftır.</p>${ctab}</div>`
+        + (pts.length ? `<div class=step><p><b>2. Köşe noktaları.</b> Kısıt doğrularının ve eksenlerin uygun bölgede kalan kesişim noktaları bulunur, amaç fonksiyonu her birinde hesaplanır.</p>${ptab}</div>` : '')
+        + `<div class=step><p><b>${pts.length ? '3' : '2'}. Sonuç.</b> ${infeas ? 'Uygun bölge boş olduğu için problem çözümsüzdür.' : unb ? `Uygun bölge sınırsız ve Z bu yönde ${isMax ? 'artmaya' : 'azalmaya'} devam ediyor; optimum yok.` : `${isMax ? 'En büyük' : 'En küçük'} Z değeri ${fq(best)}, ${opt.map(P => `${P.lab}(${fq(P.x)}, ${fq(P.y)})`).join(' ve ')} noktasında.${cone.length ? ' Uygun bölge sınırsız olsa da amaç fonksiyonu sınırsız yönde iyileşmediği için optimum bir köşe noktasındadır.' : ''}`}</p></div>`;
+    }
+    return {h};
+  },
+  'ters-yontem'() {
+    const {M, A, b} = sysParts(), n = A.length, {e, inv} = inverse(A);
+    if (!inv) return {h: `<div class=ans>Uygulanamaz<small>A tekil (det A = 0), tersi yok. Sistemi <a href="#gauss">Gauss-Jordan</a> ile incele.</small></div>`};
+    const X = mul(inv, b);
+    let h = `<div class=ans><div class=lst>${X.map((r, i) => `<span>${xs(i)} = ${fmtH(r[0])}</span>`).join('')}</div></div>`;
+    if (st.det) {
+      h += `<div class=step><p>Sistem AX = b:</p><div class=sys>${M.map(r => `<div>${eqH(r, n)}</div>`).join('')}</div></div>`;
+      h += `<div class=step><p><b>1.</b> Katsayı matrisinin tersi bulunur:</p><div class=row>A<sup>−1</sup> = ${mh(inv)}</div><details><summary>Gauss-Jordan adımlarını göster</summary>${mh(A.map((r, i) => [...r, ...eye(n)[i]]), {aug: n})}${stepsH(e.steps)}</details></div>`;
+      h += `<div class=step><p><b>2.</b> X = A<sup>−1</sup> · b</p><div class=row>${mh(inv)} · ${mh(b)} = ${mh(X)}</div></div>`;
+    }
+    return {h};
+  }
+};
+
+/* ---------- Arayüz ---------- */
+const opt = (n, v) => Array.from({length: 10}, (_, i) => `<option${i + 1 === v ? ' selected' : ''}>${i + 1}</option>`).join('');
+const sel = (id, v, label) => `<label class=sz>${label}<select data-sz="${id}">${opt(10, v)}</select></label>`;
+function grid(key, sys) {
+  const m = st[key], cols = sys ? m.c + 1 : m.c;
+  const head = sys ? `<thead><tr>${Array.from({length: m.c}, (_, j) => `<th>${xs(j)}</th>`).join('')}<th>b</th></tr></thead>` : '';
+  return `<div class=gw><table class=g>${head}<tbody>${m.v.map((r, i) => `<tr>${Array.from({length: cols}, (_, j) =>
+    `<td${sys && j === m.c ? ' class=sep' : ''}><input id="${key}-${i}-${j}" data-k="${key}" data-i="${i}" data-j="${j}" value="${esc(r[j] ?? '')}" inputmode="text" autocomplete="off" aria-label="${key === 'Y' ? 'Sistem' : key} ${i + 1}. satır ${j + 1}. sütun"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const tools = (k, sq) => `<div class=tools><button class=pill data-act="clr-${k}">Temizle</button><button class=pill data-act="rnd-${k}">Rastgele</button><button class=pill data-act="rnc-${k}">Rastgele karmaşık</button>${sq ? `<button class=pill data-act="id-${k}">Birim matris</button>` : ''}</div>`;
+
+function renderIn() {
+  const o = OPS[st.op], k = o.in;
+  let h = `<h2>${o.t}</h2><p class=lead>${o.d}</p><p class=note>Örnek değerlerle açıldı; hücreleri değiştirip yeniden hesaplayabilirsin.</p>`;
+  if (k === 'sq') h += `<div class=blk><div class=bh><h3>A matrisi</h3>${sel('A-n', st.A.r, 'Boyut')}</div>${tools('A', 1)}${grid('A')}</div>`;
+  if (k === 'gen' || k === 'mul' || k === 'add') h += `<div class=blk><div class=bh><h3>A matrisi</h3>${sel('A-r', st.A.r, 'Satır')}<span aria-hidden=true>×</span>${sel('A-c', st.A.c, 'Sütun')}</div>${tools('A', st.A.r === st.A.c)}${grid('A')}</div>`;
+  if (k === 'add') h += `<div class=opts><label class=sz>İşlem<select id=sg><option value="+"${st.sg === '+' ? ' selected' : ''}>A + B</option><option value="-"${st.sg === '-' ? ' selected' : ''}>A − B</option></select></label></div>`;
+  if (k === 'mul') h += `<div class=blk><div class=bh><h3>B matrisi</h3><span class=sz>Satır: ${st.B.r}</span><span aria-hidden=true>×</span>${sel('B-c', st.B.c, 'Sütun')}</div>${tools('B', st.B.r === st.B.c)}${grid('B')}</div>`;
+  if (k === 'add') h += `<div class=blk><div class=bh><h3>B matrisi</h3><span class=sz>${st.B.r} × ${st.B.c}</span></div>${tools('B', st.B.r === st.B.c)}${grid('B')}</div>`;
+  if (k === 'sys') h += `<div class=blk><div class=bh><h3>Denklem sistemi</h3>${sel('Y-r', st.Y.r, 'Denklem')}${sel('Y-c', st.Y.c, 'Bilinmeyen')}</div>${tools('Y')}${grid('Y', 1)}</div>`;
+  if (k === 'sqsys') h += `<div class=blk><div class=bh><h3>Denklem sistemi</h3>${sel('Y-n', st.Y.c, 'Bilinmeyen')}</div>${tools('Y')}${grid('Y', 1)}</div>`;
+  if (k === 'lp' || k === 'lp2') {
+    const K = k === 'lp' ? 'L' : 'G', L = st[K], d = `data-lk=${K}`;
+    const inp = (id, v, l, at) => `<input class=lpi id="${id}" ${d} ${at} value="${esc(v)}" autocomplete="off" aria-label="${l}">`;
+    h += `<div class=blk><div class=bh><h3>Amaç fonksiyonu</h3><label class=sz>Hedef<select id="${K}-obj" ${d} data-l=obj><option value=max${L.obj === 'max' ? ' selected' : ''}>Maksimize et</option><option value=min${L.obj === 'min' ? ' selected' : ''}>Minimize et</option></select></label>${K === 'L' ? sel('L-n', L.n, 'Değişken') : ''}${sel(`${K}-m`, L.m, 'Kısıt')}</div>`
+      + `<div class=lpr><b>Z =</b>${L.c.map((v, j) => `${j ? '<span>+</span>' : ''}${inp(`${K}-c-${j}`, v, `Z, x${j + 1} katsayısı`, `data-l=c data-j=${j}`)}<span>x<sub>${j + 1}</sub></span>`).join('')}</div></div>`
+      + `<div class=blk><div class=bh><h3>Kısıtlar</h3></div>${L.A.map((r, i) => `<div class=lpr><span class=lpn${K === 'G' ? ` style="color:${COLS[i % COLS.length]}"` : ''}>${K === 'G' ? `(${i + 1})` : `${i + 1}.`}</span>${r.map((v, j) => `${j ? '<span>+</span>' : ''}${inp(`${K}-a-${i}-${j}`, v, `${i + 1}. kısıt, x${j + 1} katsayısı`, `data-l=a data-i=${i} data-j=${j}`)}<span>x<sub>${j + 1}</sub></span>`).join('')}<select id="${K}-s-${i}" ${d} data-l=s data-i=${i} aria-label="${i + 1}. kısıtın işareti">${['<=', '>=', '='].map(o => `<option value="${o}"${L.s[i] === o ? ' selected' : ''}>${SGN[o]}</option>`).join('')}</select>${inp(`${K}-b-${i}`, L.b[i], `${i + 1}. kısıtın sağ tarafı`, `data-l=b data-i=${i}`)}</div>`).join('')}`
+      + `<p class=note>${K === 'G' ? 'Grafik yöntemi iki değişkenlidir; ' : ''}x<sub>1</sub>, …, x<sub>${L.n}</sub> ≥ 0 kabul edilir. Kısıtta yer almayan değişken için 0 yaz ya da boş bırak.</p>`
+      + `<div class=tools><button class=pill data-act="ex1-${K}">Örnek: maksimizasyon</button><button class=pill data-act="ex2-${K}">Örnek: minimizasyon (≥ kısıtlı)</button><button class=pill data-act="clr-${K}">Temizle</button></div></div>`;
+  }
+  if (st.op === 'kuvvet') h += `<div class=opts><label class=sz>Üs n <input id=pw value="${esc(st.p)}" inputmode="numeric" autocomplete="off"></label></div>`;
+  h += `<div class=opts><label><input type=checkbox id=det${st.det ? ' checked' : ''}> Adım adım çözüm</label><label><input type=checkbox id=dec${st.dec ? ' checked' : ''}> Ondalık göster</label></div><button id=go>Hesapla</button>`;
+  $('in').innerHTML = h;
+}
+function renderNav() {
+  const g = OPS[st.op].g || 'la';
+  if (g === 'lp') st.lpLast = st.op; else st.laLast = st.op;
+  $('sec').innerHTML = [['la', 'Lineer cebir', st.laLast || 'determinant'], ['lp', 'Lineer programlama', st.lpLast || 'simpleks']]
+    .map(([k, t, o]) => `<a href="#${OPS[o] ? o : (k === 'lp' ? 'simpleks' : 'determinant')}"${k === g ? ' aria-current=page' : ''}>${t}</a>`).join('');
+  $('nav').innerHTML = Object.entries(OPS).filter(([, o]) => (o.g || 'la') === g).map(([k, o]) => `<a href="#${k}"${k === st.op ? ' aria-current=page' : ''}>${o.s}</a>`).join('');
+  $('nav').querySelector('[aria-current]')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
+function contH(res) {
+  const sq = res.length === res[0].length;
+  const ks = ['determinant', 'kofaktor', 'ters', 'kuvvet', 'rank', 'transpoz', 'carpim'].filter(k => sq || !OPS[k].sq);
+  return `<div class=cont><p>Sonuçla devam et (A matrisine aktarılır):</p>${ks.map(k => `<button class=pill data-cont="${k}">${OPS[k].s}</button>`).join('')}<button class=pill id=copy>Kopyala</button></div>`;
+}
+function compute() {
+  DEC = st.dec;
+  const o = $('out');
+  document.querySelectorAll('.g input.bad,.lpi.bad').forEach(e => e.classList.remove('bad'));
+  try {
+    const r = CALC[st.op]();
+    lastRes = r.res || null;
+    o.innerHTML = `<h2 class=oh>Sonuç</h2>${r.h}${lastRes ? contH(lastRes) : ''}`;
+    if ($('gm')) { drawG(); graphRO.disconnect(); graphRO.observe($('gm')); }
+  } catch (e) {
+    lastRes = null;
+    o.innerHTML = `<h2 class=oh>Sonuç</h2><div class=err></div>`;
+    o.querySelector('.err').textContent = e && e.message ? e.message : 'Hesaplanamadı. Değerleri kontrol et.';
+  }
+}
+function route() {
+  const k = decodeURIComponent(location.hash.slice(1));
+  if (OPS[k]) st.op = k;
+  constrain(); renderNav(); renderIn(); compute();
+}
+
+/* Grafik yöntemi çizimi */
+let GD = null;
+const fmtN = v => String(+v.toFixed(4)).replace('.', ',');
+function lineBox([a, b, r], Xm, Ym) {
+  const P = [], add = (x, y) => { if (x >= -1e-9 && x <= Xm + 1e-9 && y >= -1e-9 && y <= Ym + 1e-9 && !P.some(Q => Math.abs(Q[0] - x) < 1e-9 && Math.abs(Q[1] - y) < 1e-9)) P.push([x, y]); };
+  if (b) { add(0, r / b); add(Xm, (r - a * Xm) / b); }
+  if (a) { add(r / a, 0); add((r - b * Ym) / a, Ym); }
+  return P.length >= 2 ? [P[0], P[P.length - 1]] : null;
+}
+function drawG() {
+  const svg = $('gm'); if (!svg || !GD) return;
+  const W = svg.clientWidth || 600, H = Math.round(Math.min(Math.max(W * 0.72, 280), 520)), l = 50, r = 18, t = 16, bm = 42;
+  const {Xm, Ym} = GD, sx = v => l + v / Xm * (W - l - r), sy = v => H - bm - v / Ym * (H - t - bm);
+  const step = v => { const p = 10 ** Math.floor(Math.log10(v / 5)), q = v / 5 / p; return (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * p; };
+  let s = '';
+  const fx = step(Xm), fy = step(Ym);
+  for (let v = 0; v <= Xm + 1e-9; v += fx) s += `<line x1=${sx(v)} y1=${t} x2=${sx(v)} y2=${H - bm} class=gr /><text x=${sx(v)} y=${H - bm + 18} text-anchor=middle>${fmtN(v)}</text>`;
+  for (let v = 0; v <= Ym + 1e-9; v += fy) s += `<line x1=${l} y1=${sy(v)} x2=${W - r} y2=${sy(v)} class=gr /><text x=${l - 8} y=${sy(v) + 4} text-anchor=end>${fmtN(v)}</text>`;
+  if (GD.poly.length) s += `<polygon points="${GD.poly.map(P => sx(P[0]) + ',' + sy(P[1])).join(' ')}" class=rg />`;
+  GD.cons.forEach((C, i) => {
+    const seg = lineBox(C, Xm, Ym); if (!seg) return;
+    const col = COLS[i % COLS.length], top = seg[0][1] >= seg[1][1] ? seg[0] : seg[1];
+    s += `<line x1=${sx(seg[0][0])} y1=${sy(seg[0][1])} x2=${sx(seg[1][0])} y2=${sy(seg[1][1])} stroke="${col}" stroke-width=2 />`;
+    s += `<text x=${Math.min(sx(top[0]) + 6, W - r - 22)} y=${Math.max(sy(top[1]) + 14, t + 12)} style="fill:${col};font-weight:700">(${i + 1})</text>`;
+  });
+  if (GD.iso) { const seg = lineBox(GD.iso, Xm, Ym); if (seg) s += `<line x1=${sx(seg[0][0])} y1=${sy(seg[0][1])} x2=${sx(seg[1][0])} y2=${sy(seg[1][1])} class=iso />`; }
+  s += `<line x1=${l} y1=${H - bm} x2=${W - r} y2=${H - bm} class=ax /><line x1=${l} y1=${t} x2=${l} y2=${H - bm} class=ax />`;
+  s += `<text x=${W - r} y=${H - 6} text-anchor=end class=pl>x₁</text><text x=${l + 8} y=${t + 10} class=pl>x₂</text>`;
+  GD.pts.forEach(P => { s += `<circle cx=${sx(P.x)} cy=${sy(P.y)} r=${P.opt ? 7 : 4.5} class=${P.opt ? 'po' : 'pt'} /><text x=${sx(P.x) + 9} y=${sy(P.y) - 9} class=pl>${P.lab}</text>`; });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+  svg.innerHTML = s;
+}
+const graphRO = new ResizeObserver(() => drawG());
+
+const IN = $('in');
+IN.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.k) { st[t.dataset.k].v[+t.dataset.i][+t.dataset.j] = t.value; t.classList.remove('bad'); }
+  else if (t.dataset.l) {
+    const L = st[t.dataset.lk], i = +t.dataset.i, j = +t.dataset.j, w = t.dataset.l;
+    if (w === 'c') L.c[j] = t.value; else if (w === 'a') L.A[i][j] = t.value; else if (w === 'b') L.b[i] = t.value;
+    else if (w === 'obj') L.obj = t.value; else L.s[i] = t.value;
+    t.classList.remove('bad');
+  }
+  else if (t.id === 'pw') st.p = t.value;
+});
+IN.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'det') { st.det = t.checked; compute(); }
+  else if (t.id === 'dec') { st.dec = t.checked; compute(); }
+  else if (t.id === 'sg') { st.sg = t.value; compute(); }
+  else if (t.dataset.sz) {
+    const v = +t.value;
+    switch (t.dataset.sz) {
+      case 'A-n': resize(st.A, v, v); break;
+      case 'A-r': resize(st.A, v, st.A.c); break;
+      case 'A-c': resize(st.A, st.A.r, v); break;
+      case 'B-c': resize(st.B, st.B.r, v); break;
+      case 'Y-r': resizeY(v, st.Y.c); break;
+      case 'Y-c': resizeY(st.Y.r, v); break;
+      case 'Y-n': resizeY(v, v); break;
+      case 'L-n': resizeL('L', v, st.L.m); break;
+      case 'L-m': resizeL('L', st.L.n, v); break;
+      case 'G-m': resizeL('G', 2, v); break;
+    }
+    constrain(); renderIn();
+    IN.querySelector(`[data-sz="${t.dataset.sz}"]`)?.focus();
+  }
+});
+IN.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'go') { compute(); if (innerWidth < 980) $('out').scrollIntoView(); return; }
+  const a = b.dataset.act; if (!a) return;
+  const lm = a.match(/^(ex1|ex2|clr)-(L|G)$/);
+  if (lm) {
+    const [, act, K] = lm, L = st[K];
+    if (act === 'ex1') st[K] = structuredClone(LPEX.max);
+    else if (act === 'ex2') st[K] = structuredClone(LPEX.min);
+    else { L.c = L.c.map(() => ''); L.A = L.A.map(r => r.map(() => '')); L.b = L.b.map(() => ''); L.s = L.s.map(() => '<='); }
+    renderIn(); if (act !== 'clr') compute();
+    return;
+  }
+  const [act, k] = a.split('-'), m = st[k];
+  const cols = m.v[0].length;
+  const rn = () => Math.floor(Math.random() * 19) - 9;
+  const rc = () => { const a = rn(), b = rn() || 1; return `${a || ''}${b < 0 ? '-' : a ? '+' : ''}${Math.abs(b) === 1 ? '' : Math.abs(b)}i`; };
+  m.v = m.v.map((r, i) => Array.from({length: cols}, (_, j) =>
+    act === 'clr' ? '' : act === 'id' ? (i === j ? '1' : '0') : act === 'rnc' ? rc() : String(rn())));
+  renderIn();
+});
+IN.addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox') { e.preventDefault(); compute(); return; }
+  if (t.dataset.k && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    const n = $(`${t.dataset.k}-${+t.dataset.i + (e.key === 'ArrowUp' ? -1 : 1)}-${t.dataset.j}`);
+    if (n) { e.preventDefault(); n.focus(); n.select(); }
+  }
+});
+$('out').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !lastRes) return;
+  if (b.id === 'copy') {
+    const txt = lastRes.map(r => r.map(plain).join('\t')).join('\n');
+    navigator.clipboard.writeText(txt).then(() => b.textContent = 'Kopyalandı', () => b.textContent = 'Kopyalanamadı');
+    return;
+  }
+  const k = b.dataset.cont; if (!k) return;
+  st.A = {r: lastRes.length, c: lastRes[0].length, v: lastRes.map(r => r.map(plain))};
+  if (location.hash === '#' + k) route(); else location.hash = k;
+  IN.scrollIntoView();
+});
+addEventListener('hashchange', route);
+
+function start(d) {
+  if (d && d.op && d.A && d.B && d.Y) st = Object.assign(st, d);
+  window.claude?.hot?.snapshot?.(() => st);
+  route();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
